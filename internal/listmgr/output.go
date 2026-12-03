@@ -19,8 +19,10 @@ func writeOutput(path string, domains map[string]struct{}) error {
 }
 
 func writeDomains(out io.Writer, domains map[string]struct{}) error {
+	ordered := slices.AppendSeq(make([]string, 0, len(domains)), maps.Keys(domains))
+	slices.Sort(ordered)
 	writer := bufio.NewWriter(out)
-	for _, domain := range slices.Sorted(maps.Keys(domains)) {
+	for _, domain := range ordered {
 		if _, err := writer.WriteString(domain + "\n"); err != nil {
 			return err
 		}

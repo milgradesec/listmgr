@@ -13,7 +13,10 @@ func parseDomains(body string, domains map[string]struct{}) int {
 	accepted := 0
 	for line := range strings.SplitSeq(body, "\n") {
 		if domain := parseDomain(line); domain != "" {
-			domains[domain] = struct{}{}
+			if _, present := domains[domain]; !present {
+				// A regexp substring can otherwise keep the entire response alive.
+				domains[strings.Clone(domain)] = struct{}{}
+			}
 			accepted++
 		}
 	}

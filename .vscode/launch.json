@@ -2,22 +2,17 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "type": "java",
-            "name": "Launch Current File",
+            "type": "go",
+            "name": "Launch listmgr",
             "request": "launch",
-            "mainClass": "${file}"
-        },
-        {
-            "type": "java",
-            "name": "Launch App",
-            "request": "launch",
-            "mainClass": "com.github.milgradesec.listmgr.App",
-            "projectName": "listmgr-listmgr",
+            "mode": "debug",
+            "program": "${workspaceFolder}/cmd/listmgr",
+            "cwd": "${workspaceFolder}",
             "args": [
                 "--input",
                 "sources.conf",
                 "--output",
-                "blocklist"
+                "blocklist.list"
             ]
         }
     ]

@@ -1,3 +1,5 @@
 {
-  "java.configuration.updateBuildConfiguration": "automatic"
+    "[go]": {
+        "editor.formatOnSave": true
+    }
 }

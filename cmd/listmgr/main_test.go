@@ -81,15 +81,16 @@ func TestCLIBinary(t *testing.T) {
 	})
 
 	for _, tc := range []struct {
-		name, input, output string
-		args                []string
+		name, input, output, sourcePrefix string
+		args                              []string
 	}{
 		{name: "default paths", input: "sources.conf", output: "out.list"},
 		{name: "paths with spaces", input: "source file.conf", output: "result file.list", args: []string{"--input=source file.conf", "-o", "result file.list"}},
+		{name: "recoverable source port", input: "sources.conf", output: "out.list", sourcePrefix: "http://127.0.0.1:service/hosts\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
-			config := []byte(server.URL + "/hosts\n" + server.URL + "/domains\n")
+			config := []byte(tc.sourcePrefix + server.URL + "/hosts\n" + server.URL + "/domains\n")
 			if err := os.WriteFile(filepath.Join(dir, tc.input), config, 0o600); err != nil {
 				t.Fatal(err)
 			}

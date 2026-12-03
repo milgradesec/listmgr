@@ -152,6 +152,9 @@ func TestFetchURIClassification(t *testing.T) {
 	}{
 		{"http://example.test/with space", true},
 		{"http://example.test/%xx", true},
+		{"http://127.0.0.1:1/?value=%xx", true},
+		{"http://127.0.0.1:service/hosts", false},
+		{"http://[::1]:service/hosts", true},
 		{"relative/path", false},
 		{"ftp://example.test/hosts", false},
 	} {

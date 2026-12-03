@@ -11,6 +11,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"net/url"
 	"strings"
 	"unicode"
 
@@ -24,8 +25,14 @@ func fetch(ctx context.Context, client *http.Client, source string) (string, err
 		strings.ContainsFunc(source, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }) {
 		return "", errInvalidSourceURI
 	}
+	if _, err := url.PathUnescape(source); err != nil {
+		return "", fmt.Errorf("%w: %w", errInvalidSourceURI, err)
+	}
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, source, nil)
 	if err != nil {
+		if hasRegistryAuthorityPort(source) {
+			return "", err
+		}
 		return "", fmt.Errorf("%w: %w", errInvalidSourceURI, err)
 	}
 	request.Header.Set("Accept-Encoding", "gzip, deflate")
@@ -49,6 +56,27 @@ func fetch(ctx context.Context, client *http.Client, source string) (string, err
 		return "", err
 	}
 	return decodeText(body, response.Header.Get("Content-Type"))
+}
+
+// Java treats a nonnumeric port on a non-IPv6 host as a registry-based authority.
+// Check the remaining URI syntax without the port, but never send that request.
+func hasRegistryAuthorityPort(source string) bool {
+	prefix, location, found := strings.Cut(source, "//")
+	if !found || (prefix != "" && !strings.HasSuffix(prefix, ":")) {
+		return false
+	}
+	authority, tail := location, ""
+	if end := strings.IndexAny(location, "/?#"); end >= 0 {
+		authority, tail = location[:end], location[end:]
+	}
+	hostStart := strings.LastIndexByte(authority, '@') + 1
+	hostPort := authority[hostStart:]
+	host, port, hasPort := strings.Cut(hostPort, ":")
+	if !hasPort || strings.Trim(port, "0123456789") == "" || strings.ContainsAny(hostPort, "[]") {
+		return false
+	}
+	_, err := url.Parse(prefix + "//" + authority[:hostStart] + host + tail)
+	return err == nil
 }
 
 func decompress(body []byte, encodings string) ([]byte, error) {

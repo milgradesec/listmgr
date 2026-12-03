@@ -5,6 +5,7 @@ build/
 /coverage.out
 /listmgr
 /listmgr.exe
+/docs/
 
 ### IntelliJ IDEA ###
 .idea/
